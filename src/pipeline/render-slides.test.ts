@@ -17,6 +17,24 @@ test("renders a storyboard scene into standalone slide html", () => {
       bullets: ["trusted metrics", "clear ownership"],
       motion: "slow-zoom",
     },
+    steps: [
+      {
+        id: "scene-001-step-01",
+        title: "Why governance matters",
+        narration: "Teams need trusted data definitions.",
+        subtitle: "Teams need trusted data definitions",
+        durationSeconds: 4,
+        visual: {
+          kind: "diagram",
+          prompt: "Explain trusted data definitions with a simple teaching diagram.",
+          elements: [],
+        },
+        animation: {
+          effect: "fade-in",
+          target: "concept-box",
+        },
+      },
+    ],
   };
 
   const html = renderSlideHtml(scene, { courseTitle: "Data Governance Basics" });

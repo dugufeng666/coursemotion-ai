@@ -28,6 +28,9 @@ test("builds a storyboard with intro, lesson scenes, and outro", () => {
   assert.equal(storyboard.scenes[0]?.kind, "intro");
   assert.equal(storyboard.scenes[1]?.kind, "lesson");
   assert.equal(storyboard.scenes[1]?.visual.layout, "bullets");
+  assert.ok((storyboard.scenes[1]?.steps.length ?? 0) >= 3);
+  assert.equal(storyboard.scenes[1]?.steps[0]?.animation.effect, "fade-in");
+  assert.match(storyboard.scenes[1]?.steps[0]?.subtitle ?? "", /Why governance matters|trusted/i);
   assert.match(storyboard.scenes[1]?.narration ?? "", /trusted data definitions/);
   assert.equal(storyboard.scenes.at(-1)?.kind, "outro");
 });
