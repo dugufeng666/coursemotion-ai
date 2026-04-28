@@ -1,6 +1,23 @@
 export type SceneKind = "intro" | "lesson" | "outro";
 export type CourseMotionStyle = "keynote" | "slide" | "whiteboard";
 export type AnimationEffect = "fade-in" | "pop" | "slide-in" | "draw-line" | "pulse" | "highlight" | "pan";
+export type TemplateBackground = "plain" | "rich";
+export type WatermarkPlacement = "top-right" | "top-left" | "bottom-right" | "bottom-left";
+export type SubtitleMode = "off" | "burned-in";
+
+export interface StyleConfig {
+  id: CourseMotionStyle;
+  background: TemplateBackground;
+  watermark: {
+    enabled: boolean;
+    text: string;
+    opacity: number;
+    placement: WatermarkPlacement;
+  };
+  subtitles: {
+    mode: SubtitleMode;
+  };
+}
 
 export interface SceneVisual {
   layout: "title" | "bullets" | "summary";
