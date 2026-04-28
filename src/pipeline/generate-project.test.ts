@@ -32,6 +32,14 @@ Teams need one definition for key metrics.
     const slideHtml = await readFile(join(outputDir, "slides", "scene-001.html"), "utf8");
     assert.match(slideHtml, /Shared metrics/);
 
+    const previewHtml = await readFile(join(outputDir, "preview", "index.html"), "utf8");
+    assert.match(previewHtml, /@CourseMotion/);
+    assert.match(previewHtml, /subtitle-bar/);
+
+    const manifestJson = await readFile(join(outputDir, "manifest.json"), "utf8");
+    assert.match(manifestJson, /"style":/);
+    assert.match(manifestJson, /"preview": "preview\/index.html"/);
+
     const narration = await readFile(join(outputDir, "narration.txt"), "utf8");
     assert.match(narration, /scene-001/);
     assert.match(narration, /Teams need one definition/);
