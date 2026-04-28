@@ -21,17 +21,24 @@ export function renderKeynotePreviewHtml(storyboard: Storyboard, style: StyleCon
       background: #dce5e8;
     }
     .deck {
+      --scene-scale: 1;
       min-height: 100vh;
       display: grid;
       gap: 28px;
       padding: 28px;
       box-sizing: border-box;
     }
+    .scene-shell {
+      width: calc(1180px * var(--scene-scale));
+      height: calc(663.75px * var(--scene-scale));
+      margin: 0 auto;
+    }
     .scene {
       position: relative;
-      width: min(1180px, calc(100vw - 56px));
-      aspect-ratio: 16 / 9;
-      margin: 0 auto;
+      width: 1180px;
+      height: 663.75px;
+      transform: scale(var(--scene-scale));
+      transform-origin: top left;
       overflow: hidden;
       border-radius: 10px;
       background: #edf2f3;
@@ -241,6 +248,26 @@ export function renderKeynotePreviewHtml(storyboard: Storyboard, style: StyleCon
       from { opacity: 0; transform: translateX(18px); }
       to { opacity: 1; transform: translateX(0); }
     }
+    @media (max-width: 1240px) {
+      .deck { --scene-scale: .78; }
+    }
+    @media (max-width: 980px) {
+      .deck { --scene-scale: .58; }
+    }
+    @media (max-width: 720px) {
+      .deck {
+        --scene-scale: .42;
+        padding: 18px;
+        gap: 18px;
+      }
+    }
+    @media (max-width: 420px) {
+      .deck {
+        --scene-scale: .28;
+        padding: 14px;
+        gap: 14px;
+      }
+    }
   </style>
 </head>
 <body>
@@ -260,7 +287,8 @@ function renderScene(scene: StoryboardScene, index: number, style: StyleConfig) 
     ? `<div class="watermark" style="opacity:${style.watermark.opacity}">${escapeHtml(style.watermark.text)}</div>`
     : "";
 
-  return `    <section class="scene ${backgroundClass}" id="${escapeAttribute(scene.id)}" aria-label="${escapeAttribute(scene.title)}">
+  return `    <div class="scene-shell">
+      <section class="scene ${backgroundClass}" id="${escapeAttribute(scene.id)}" aria-label="${escapeAttribute(scene.title)}">
       ${watermark}
       <h1 class="scene-title">${escapeHtml(scene.title)}</h1>
       <div class="diagram" aria-hidden="true">
@@ -274,7 +302,8 @@ ${visibleSteps.map(renderStep).join("\n")}
       </div>
       ${style.subtitles.mode === "burned-in" ? `<div class="subtitle-bar">${escapeHtml(subtitle)}</div>` : ""}
       <div class="meta">${String(index + 1).padStart(2, "0")} / ${scene.durationSeconds}s / ${escapeHtml(scene.kind)}</div>
-    </section>`;
+      </section>
+    </div>`;
 }
 
 function renderStep(step: StoryboardStep) {

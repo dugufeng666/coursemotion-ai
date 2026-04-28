@@ -26,4 +26,8 @@ test("renders a keynote animated preview with watermark subtitles and steps", ()
   assert.match(html, /data-effect="fade-in"/);
   assert.match(html, /background-size: 44px 44px/);
   assert.match(html, /Stable address/);
+  assert.match(html, /scene-shell/);
+  assert.match(html, /--scene-scale/);
+  assert.match(html, /@media \(max-width: 420px\)/);
+  assert.match(html, /width: 1180px/);
 });
