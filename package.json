@@ -1,0 +1,31 @@
+{
+  "name": "coursemotion-ai",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open-source AI teaching video generator. Turn Markdown courses into storyboard-driven training videos.",
+  "scripts": {
+    "test": "tsx --test src/pipeline/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsx src/cli.ts generate examples/data-governance-intro.md --out output/data-governance-intro"
+  },
+  "bin": {
+    "coursemotion": "./dist/cli.js"
+  },
+  "keywords": [
+    "ai-teaching-video-generator",
+    "ppt-to-ai-video",
+    "markdown-to-video",
+    "training-video-generator",
+    "course-video-generator",
+    "remotion",
+    "ffmpeg"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.12.12",
+    "tsx": "^4.19.2",
+    "typescript": "^5.4.5"
+  }
+}
