@@ -5,10 +5,10 @@ Open-source AI teaching video generator. Turn Markdown courses, PPT outlines, an
 CourseMotion AI is built for educators, technical trainers, data teams, and indie course creators who still make training videos by hand from PPT slides and voice-over scripts. The first version focuses on a reliable local pipeline:
 
 ```text
-Markdown course -> storyboard.json -> HTML teaching slides -> narration script
+Text or Markdown -> storyboard.json -> animated HTML preview -> narration script
 ```
 
-The roadmap adds TTS, Remotion/ffmpeg video composition, PPTX import, GPT Image 2 concept visuals, and Seedance-style keyframe animation.
+The default visual style is a Keynote/PPT-style teaching explainer: simple diagrams, staged reveal steps, subtitles, and a visible watermark. The roadmap adds TTS, Remotion/ffmpeg video composition, PPTX import, GPT Image 2 concept visuals, and Seedance-style keyframe animation.
 
 ## Why this exists
 
@@ -24,12 +24,13 @@ Most AI video tools are prompt boxes. Teaching videos need more structure:
 
 The current MVP generates:
 
-- `storyboard.json` with intro, lesson scenes, and outro
+- `storyboard.json` with intro, lesson scenes, outro, and reveal steps
+- `preview/index.html` animated teaching-video preview
 - `slides/*.html` standalone 16:9 teaching slide frames
 - `narration.txt` for TTS or manual recording
 - `manifest.json` with generated assets and next steps
 
-It does not call external AI APIs yet. This keeps the first open-source version easy to run and easy to inspect.
+It also includes a local Web Studio and HTTP API. It does not call external AI APIs yet. This keeps the first open-source version easy to run and easy to inspect.
 
 ## Quick Start
 
@@ -38,7 +39,21 @@ pnpm install
 pnpm dev
 ```
 
-The default dev command reads:
+Then open:
+
+```text
+http://127.0.0.1:4317
+```
+
+Paste a short lesson, choose a style, and generate a local preview.
+
+You can still generate from Markdown with the CLI:
+
+```bash
+pnpm generate:example
+```
+
+This reads:
 
 ```text
 examples/data-governance-intro.md
@@ -53,14 +68,47 @@ output/data-governance-intro/
 You can generate from your own Markdown file:
 
 ```bash
-pnpm tsx src/cli.ts generate path/to/course.md --out output/my-course
+pnpm tsx src/cli.ts generate path/to/course.md --style keynote --out output/my-course
 ```
 
-Then open the generated HTML files:
+Then open the animated preview:
 
 ```text
-output/my-course/slides/scene-001.html
+output/my-course/preview/index.html
 ```
+
+Standalone slide frames are still available under `output/my-course/slides/`.
+
+## HTTP API
+
+Start the local server:
+
+```bash
+pnpm dev
+```
+
+Generate from plain text:
+
+```bash
+curl -X POST http://127.0.0.1:4317/api/generate \
+  -H "content-type: application/json" \
+  -d '{
+    "text": "Explain Kubernetes Service with a simple analogy. It gives a stable address in front of changing pods.",
+    "style": "keynote"
+  }'
+```
+
+The response includes generated links for `preview`, `storyboard`, `narration`, and `manifest`.
+
+## Styles
+
+The first style system exposes three IDs:
+
+- `keynote`: default animated explainer with rich background, visible watermark, reveal steps, and subtitles
+- `slide`: professional training slide style
+- `whiteboard`: simple diagram-oriented style
+
+The first polished renderer is `keynote`. The other style IDs are part of the public interface and will gain richer renderers over time.
 
 ## Markdown Format
 
@@ -80,7 +128,9 @@ Teams need trusted data definitions and clear ownership.
 
 ## Roadmap
 
-- Markdown to storyboard, slides, narration: done
+- Markdown/text to storyboard, slides, narration: done
+- Local Web Studio and HTTP generation API: done
+- Keynote-style animated HTML preview: done
 - PPTX import and slide image extraction
 - Local TTS provider adapters
 - Remotion/ffmpeg composition into MP4
