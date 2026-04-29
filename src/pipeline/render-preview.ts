@@ -1,5 +1,17 @@
 import type { Storyboard, StoryboardScene, StoryboardStep, StyleConfig } from "../types/storyboard.js";
 
+export function renderPreviewHtml(storyboard: Storyboard, style: StyleConfig) {
+  if (style.id === "slide") {
+    return renderSlidePreviewHtml(storyboard, style);
+  }
+
+  if (style.id === "whiteboard") {
+    return renderWhiteboardPreviewHtml(storyboard, style);
+  }
+
+  return renderKeynotePreviewHtml(storyboard, style);
+}
+
 export function renderKeynotePreviewHtml(storyboard: Storyboard, style: StyleConfig) {
   const scenes = storyboard.scenes.map((scene, index) => renderScene(scene, index, style)).join("\n");
 
@@ -271,7 +283,268 @@ export function renderKeynotePreviewHtml(storyboard: Storyboard, style: StyleCon
   </style>
 </head>
 <body>
-  <main class="deck" data-style="${escapeAttribute(style.id)}">
+  <main class="deck keynote-preview" data-style="${escapeAttribute(style.id)}">
+${scenes}
+  </main>
+</body>
+</html>
+`;
+}
+
+function renderSlidePreviewHtml(storyboard: Storyboard, style: StyleConfig) {
+  const scenes = storyboard.scenes.map((scene, index) => {
+    const bullets = scene.visual.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join("");
+    return `    <section class="slide-scene">
+      ${renderWatermark(style)}
+      <div class="slide-kicker">${escapeHtml(scene.visual.eyebrow)}</div>
+      <h1>${escapeHtml(scene.title)}</h1>
+      <ul>${bullets}</ul>
+      <footer>${String(index + 1).padStart(2, "0")} / ${scene.durationSeconds}s</footer>
+    </section>`;
+  }).join("\n");
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${escapeHtml(storyboard.title)} - Slide Preview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Aptos", "Helvetica Neue", Arial, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    body {
+      margin: 0;
+      background: #e2e8f0;
+    }
+    .slide-preview {
+      display: grid;
+      gap: 24px;
+      padding: 28px;
+    }
+    .slide-scene {
+      position: relative;
+      width: min(1120px, calc(100vw - 56px));
+      aspect-ratio: 16 / 9;
+      margin: 0 auto;
+      box-sizing: border-box;
+      padding: 72px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+    }
+    .watermark {
+      position: absolute;
+      right: 28px;
+      top: 22px;
+      color: #0f766e;
+      font-weight: 900;
+      opacity: .82;
+    }
+    .slide-kicker {
+      color: #0f766e;
+      font-size: 18px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+    h1 {
+      max-width: 820px;
+      margin: 22px 0 30px;
+      font-size: 58px;
+      line-height: 1.02;
+      letter-spacing: 0;
+    }
+    ul {
+      display: grid;
+      gap: 16px;
+      max-width: 780px;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      padding: 15px 18px;
+      border-left: 6px solid #0f766e;
+      background: #f1f5f9;
+      font-size: 25px;
+      font-weight: 800;
+    }
+    footer {
+      position: absolute;
+      left: 72px;
+      bottom: 42px;
+      color: #64748b;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <main class="slide-preview" data-style="${escapeAttribute(style.id)}">
+${scenes}
+  </main>
+</body>
+</html>
+`;
+}
+
+function renderWhiteboardPreviewHtml(storyboard: Storyboard, style: StyleConfig) {
+  const scenes = storyboard.scenes.map((scene, index) => {
+    const notes = scene.steps.slice(0, 4).map((step) => `<div class="sticky">${escapeHtml(step.subtitle)}</div>`).join("");
+    return `    <section class="whiteboard-scene">
+      ${renderWatermark(style)}
+      <h1>${escapeHtml(scene.title)}</h1>
+      <div class="board-line"></div>
+      <div class="sketch">
+        <div class="circle"></div>
+        <div class="arrow"></div>
+        <div class="box"></div>
+      </div>
+      <div class="notes">${notes}</div>
+      <footer>${String(index + 1).padStart(2, "0")} / ${scene.durationSeconds}s</footer>
+    </section>`;
+  }).join("\n");
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>${escapeHtml(storyboard.title)} - Whiteboard Preview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Comic Sans MS", "Aptos", "Helvetica Neue", Arial, sans-serif;
+      background: #fbfbf4;
+      color: #17202a;
+    }
+    body {
+      margin: 0;
+      background: #ece9d8;
+    }
+    .whiteboard-preview {
+      display: grid;
+      gap: 24px;
+      padding: 28px;
+    }
+    .whiteboard-scene {
+      position: relative;
+      width: min(1120px, calc(100vw - 56px));
+      aspect-ratio: 16 / 9;
+      margin: 0 auto;
+      box-sizing: border-box;
+      padding: 64px;
+      border: 4px solid #17202a;
+      border-radius: 6px;
+      background:
+        linear-gradient(rgba(20, 30, 34, .05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(20, 30, 34, .05) 1px, transparent 1px),
+        #fffef7;
+      background-size: 38px 38px;
+      overflow: hidden;
+    }
+    .watermark {
+      position: absolute;
+      right: 28px;
+      top: 22px;
+      color: #0f766e;
+      font-weight: 900;
+      opacity: .78;
+    }
+    h1 {
+      margin: 0;
+      max-width: 760px;
+      color: #17202a;
+      font-size: 54px;
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+    .board-line {
+      width: 420px;
+      height: 8px;
+      margin-top: 16px;
+      border-radius: 999px;
+      background: #17202a;
+      transform: rotate(-1deg);
+    }
+    .sketch {
+      position: absolute;
+      left: 96px;
+      bottom: 92px;
+      width: 520px;
+      height: 230px;
+    }
+    .circle {
+      position: absolute;
+      left: 0;
+      top: 44px;
+      width: 150px;
+      height: 110px;
+      border: 7px solid #0f766e;
+      border-radius: 50%;
+      transform: rotate(-5deg);
+    }
+    .arrow {
+      position: absolute;
+      left: 178px;
+      top: 96px;
+      width: 170px;
+      border-top: 8px dashed #17202a;
+    }
+    .arrow::after {
+      content: "";
+      position: absolute;
+      right: -8px;
+      top: -17px;
+      border-left: 26px solid #17202a;
+      border-top: 14px solid transparent;
+      border-bottom: 14px solid transparent;
+    }
+    .box {
+      position: absolute;
+      right: 0;
+      top: 44px;
+      width: 150px;
+      height: 110px;
+      border: 7px solid #2563eb;
+      border-radius: 12px;
+      transform: rotate(4deg);
+    }
+    .notes {
+      position: absolute;
+      right: 72px;
+      bottom: 76px;
+      display: grid;
+      gap: 12px;
+      width: 320px;
+    }
+    .sticky {
+      padding: 13px 15px;
+      border: 4px solid #17202a;
+      border-radius: 8px;
+      background: #fff7b2;
+      font-size: 21px;
+      font-weight: 900;
+      transform: rotate(-1deg);
+    }
+    .sticky:nth-child(even) {
+      background: #dff7ff;
+      transform: rotate(1deg);
+    }
+    footer {
+      position: absolute;
+      left: 64px;
+      bottom: 36px;
+      font-weight: 900;
+    }
+  </style>
+</head>
+<body>
+  <main class="whiteboard-preview" data-style="${escapeAttribute(style.id)}">
 ${scenes}
   </main>
 </body>
@@ -308,6 +581,14 @@ ${visibleSteps.map(renderStep).join("\n")}
 
 function renderStep(step: StoryboardStep) {
   return `        <div class="course-motion-step" data-effect="${escapeAttribute(step.animation.effect)}">${escapeHtml(step.subtitle)}</div>`;
+}
+
+function renderWatermark(style: StyleConfig) {
+  if (!style.watermark.enabled) {
+    return "";
+  }
+
+  return `<div class="watermark" style="opacity:${style.watermark.opacity}">${escapeHtml(style.watermark.text)}</div>`;
 }
 
 function escapeHtml(value: string) {

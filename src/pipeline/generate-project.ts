@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { buildStoryboard } from "./build-storyboard.js";
 import { parseMarkdownCourse } from "./parse-markdown.js";
 import { parseTextCourse } from "./parse-text.js";
-import { renderKeynotePreviewHtml } from "./render-preview.js";
+import { renderPreviewHtml } from "./render-preview.js";
 import { renderSlideHtml } from "./render-slides.js";
 import { resolveStyleConfig } from "./style-templates.js";
 import type { Storyboard } from "../types/storyboard.js";
@@ -52,7 +52,7 @@ export async function generateCourseProject(input: GenerateCourseProjectInput): 
   await writeFile(narrationFile, renderNarrationText(storyboard), "utf8");
 
   const previewFile = join(previewDir, "index.html");
-  await writeFile(previewFile, renderKeynotePreviewHtml(storyboard, style), "utf8");
+  await writeFile(previewFile, renderPreviewHtml(storyboard, style), "utf8");
 
   const manifestFile = join(input.outputDir, "manifest.json");
   await writeFile(
