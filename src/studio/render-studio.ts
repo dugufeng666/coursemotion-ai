@@ -1,6 +1,6 @@
 export function renderStudioHtml() {
   return `<!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -34,6 +34,31 @@ export function renderStudioHtml() {
       font-size: 22px;
       font-weight: 900;
       letter-spacing: 0;
+    }
+    .header-copy {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #334155;
+    }
+    .language-toggle {
+      display: inline-flex;
+      gap: 4px;
+      padding: 3px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      background: #fff;
+    }
+    .language-toggle button {
+      padding: 6px 9px;
+      border-radius: 5px;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+    }
+    .language-toggle button[aria-pressed="true"] {
+      background: #0f766e;
+      color: #fff;
     }
     .shell {
       display: grid;
@@ -146,36 +171,77 @@ export function renderStudioHtml() {
 <body>
   <header>
     <div class="brand">CourseMotion Studio</div>
-    <div>Local AI teaching video generator</div>
+    <div class="header-copy">
+      <span data-i18n="tagline">本地 AI 教学视频生成器</span>
+      <div class="language-toggle" aria-label="Language">
+        <button type="button" data-lang="zh-CN" aria-pressed="true">中文</button>
+        <button type="button" data-lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
   </header>
   <main class="shell">
     <section class="panel">
-      <h2>Generate Preview</h2>
+      <h2 data-i18n="generateTitle">生成预览</h2>
       <div class="controls">
         <label>
-          Lesson text
-          <textarea id="lessonText">Explain Kubernetes Service with a simple analogy. It gives a stable address in front of changing pods, like a front desk that routes visitors to available rooms.</textarea>
+          <span data-i18n="lessonTextLabel">课程文本</span>
+          <textarea id="lessonText">用一个通俗的例子解释 Kubernetes Service。它就像前台，给不断变化的 Pod 提供一个稳定地址，把访问请求转给当前可用的房间。</textarea>
         </label>
         <label>
-          Style
+          <span data-i18n="styleLabel">风格</span>
           <select id="style">
-            <option value="keynote">keynote - animated explainer</option>
-            <option value="slide">slide - training slides</option>
-            <option value="whiteboard">whiteboard - simple diagrams</option>
+            <option value="keynote" data-i18n="styleKeynote">keynote - 动画讲解</option>
+            <option value="slide" data-i18n="styleSlide">slide - 培训课件</option>
+            <option value="whiteboard" data-i18n="styleWhiteboard">whiteboard - 简洁图解</option>
           </select>
         </label>
-        <button id="generateButton" type="button">Generate Preview</button>
+        <button id="generateButton" type="button" data-i18n="generateButton">生成预览</button>
         <div id="status" class="status"></div>
         <div id="links" class="links"></div>
       </div>
     </section>
     <section class="panel">
-      <h2>Preview</h2>
-      <div id="empty" class="empty">Paste a short lesson and generate a preview.</div>
+      <h2 data-i18n="previewTitle">预览</h2>
+      <div id="empty" class="empty" data-i18n="emptyState">粘贴一段课程文本，然后生成预览。</div>
       <iframe id="preview" title="Generated CourseMotion preview" hidden></iframe>
     </section>
   </main>
   <script>
+    const translations = {
+      "zh-CN": {
+        tagline: "本地 AI 教学视频生成器",
+        generateTitle: "生成预览",
+        lessonTextLabel: "课程文本",
+        styleLabel: "风格",
+        styleKeynote: "keynote - 动画讲解",
+        styleSlide: "slide - 培训课件",
+        styleWhiteboard: "whiteboard - 简洁图解",
+        generateButton: "生成预览",
+        previewTitle: "预览",
+        emptyState: "粘贴一段课程文本，然后生成预览。",
+        generating: "正在生成...",
+        generated: (sceneCount, styleId) => \`已生成 \${sceneCount} 个场景，风格：\${styleId}。\`,
+        links: ["预览", "故事板", "旁白", "清单"],
+        sample: "用一个通俗的例子解释 Kubernetes Service。它就像前台，给不断变化的 Pod 提供一个稳定地址，把访问请求转给当前可用的房间。"
+      },
+      en: {
+        tagline: "Local AI teaching video generator",
+        generateTitle: "Generate Preview",
+        lessonTextLabel: "Lesson text",
+        styleLabel: "Style",
+        styleKeynote: "keynote - animated explainer",
+        styleSlide: "slide - training slides",
+        styleWhiteboard: "whiteboard - simple diagrams",
+        generateButton: "Generate Preview",
+        previewTitle: "Preview",
+        emptyState: "Paste a short lesson and generate a preview.",
+        generating: "Generating...",
+        generated: (sceneCount, styleId) => \`Generated \${sceneCount} scenes with \${styleId} style.\`,
+        links: ["Preview", "Storyboard", "Narration", "Manifest"],
+        sample: "Explain Kubernetes Service with a simple analogy. It gives a stable address in front of changing pods, like a front desk that routes visitors to available rooms."
+      }
+    };
+
     const button = document.querySelector("#generateButton");
     const text = document.querySelector("#lessonText");
     const style = document.querySelector("#style");
@@ -183,10 +249,45 @@ export function renderStudioHtml() {
     const links = document.querySelector("#links");
     const preview = document.querySelector("#preview");
     const empty = document.querySelector("#empty");
+    const languageButtons = document.querySelectorAll("[data-lang]");
+    let currentLanguage = "zh-CN";
+
+    function applyLanguage(language) {
+      const dictionary = translations[language];
+      currentLanguage = language;
+      document.documentElement.lang = language;
+
+      document.querySelectorAll("[data-i18n]").forEach((node) => {
+        const key = node.dataset.i18n;
+        const value = dictionary[key];
+        if (typeof value === "string") {
+          node.textContent = value;
+        }
+      });
+
+      languageButtons.forEach((languageButton) => {
+        languageButton.setAttribute("aria-pressed", String(languageButton.dataset.lang === language));
+      });
+
+      if (!text.dataset.touched) {
+        text.value = dictionary.sample;
+      }
+    }
+
+    languageButtons.forEach((languageButton) => {
+      languageButton.addEventListener("click", () => {
+        applyLanguage(languageButton.dataset.lang);
+      });
+    });
+
+    text.addEventListener("input", () => {
+      text.dataset.touched = "true";
+    });
 
     button.addEventListener("click", async () => {
+      const dictionary = translations[currentLanguage];
       button.disabled = true;
-      status.textContent = "Generating...";
+      status.textContent = dictionary.generating;
       links.innerHTML = "";
 
       try {
@@ -207,12 +308,12 @@ export function renderStudioHtml() {
         preview.src = result.files.preview;
         preview.hidden = false;
         empty.hidden = true;
-        status.textContent = \`Generated \${result.sceneCount} scenes with \${result.style.id} style.\`;
+        status.textContent = dictionary.generated(result.sceneCount, result.style.id);
         links.innerHTML = [
-          ["Preview", result.files.preview],
-          ["Storyboard", result.files.storyboard],
-          ["Narration", result.files.narration],
-          ["Manifest", result.files.manifest]
+          [dictionary.links[0], result.files.preview],
+          [dictionary.links[1], result.files.storyboard],
+          [dictionary.links[2], result.files.narration],
+          [dictionary.links[3], result.files.manifest]
         ].map(([label, href]) => \`<a href="\${href}" target="_blank" rel="noreferrer">\${label}</a>\`).join("");
       } catch (error) {
         status.textContent = error instanceof Error ? error.message : String(error);
@@ -220,6 +321,8 @@ export function renderStudioHtml() {
         button.disabled = false;
       }
     });
+
+    applyLanguage(currentLanguage);
   </script>
 </body>
 </html>

@@ -1,5 +1,7 @@
 # CourseMotion AI
 
+[简体中文](./README.zh-CN.md)
+
 Open-source AI teaching video generator. Turn Markdown courses, PPT outlines, and training scripts into storyboard-driven teaching videos.
 
 CourseMotion AI is built for educators, technical trainers, data teams, and indie course creators who still make training videos by hand from PPT slides and voice-over scripts. The first version focuses on a reliable local pipeline:
